@@ -1,0 +1,36 @@
+<style>
+    body { background-color: #0f0b0f; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+    .login-container {
+        background: #1a151a;
+        padding: 40px;
+        border-radius: 20px;
+        width: 100%;
+        max-width: 400px;
+        border: 1px solid #333;
+        color: white;
+    }
+    input { 
+        width: 100%; padding: 12px; margin: 10px 0; background: #0f0b0f; 
+        border: 1px solid #333; border-radius: 8px; color: white; box-sizing: border-box;
+    }
+    .btn-signin { 
+        width: 100%; background: #ff4d5a; color: white; border: none; 
+        padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 20px;
+    }
+</style>
+
+<div class="login-container">
+    <h2>Welcome back</h2>
+    <form method="POST">
+        {% csrf_token %}
+        <label>USERNAME</label>
+        <input type="text" placeholder="Enter your username">
+        
+        <label>PASSWORD</label>
+        <input type="password" placeholder="••••••••">
+        
+        <a href="{% url 'property_list' %}" style="text-decoration:none;">
+            <button type="button" class="btn-signin">Sign In</button>
+        </a>
+    </form>
+</div>

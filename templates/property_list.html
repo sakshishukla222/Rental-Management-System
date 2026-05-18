@@ -1,0 +1,153 @@
+
+{% block content %}
+{% load static %}
+ 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        :root {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --accent: #ff4d6d;
+            --text-main: #ffffff;
+            --text-dim: #aaaaaa;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            padding: 40px 5%;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        /* Cleaned up button styling */
+        .btn-cta {
+            background: var(--accent);
+            color: #fff;
+            padding: 0.6rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+        .btn-cta:hover { transform: translateY(-2px); opacity: 0.9; }
+
+        .listing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 15px;
+            transition: transform 0.3s ease;
+            border: 1px solid #333;
+        }
+        
+        .card:hover {
+            transform: translateY(-10px);
+            border-color: var(--accent);
+        }
+
+        .card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .price { color: var(--accent); font-weight: bold; font-size: 1.2rem; }
+        
+        .view-btn {
+            display: block;
+            text-align: center;
+            background-color: transparent;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 10px;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-top: 15px;
+            transition: 0.3s;
+        }
+        .view-btn:hover {
+            background-color: var(--accent);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <h1>Rent<span style="color: var(--accent)">Ease</span></h1>
+        <nav>
+             <a href="{% url 'home' %}" class="btn-cta">Home</a>
+              {% if user.is_authenticated %}
+            <a href="{% url 'profile' %}" class="btn-cta">{{ user.username }}</a>
+              {% else %}
+            <a href="{% url 'register' %}" class="btn-cta">Sign In</a>
+              {% endif %} 
+        </nav>
+    
+</header>
+    <h2>Available Listings</h2>
+
+    <div class="listing-grid">
+        {% for property in properties %}
+        <div class="card">
+            {% if property.image %}
+                <img src="{{ property.image.url }}" alt="{{ property.title }}">
+            {% endif %}
+            
+            <span style="font-size: 0.8rem; text-transform: uppercase; color: var(--text-dim);">
+                {{ property.property_type }}
+            </span>
+            <h3>{{ property.title }}</h3>
+            <p style="color: var(--text-dim); font-size: 0.9rem;">📍 {{ property.location }}</p>
+            <p class="price">₹{{ property.price }}/night</p>
+            
+            <a href="{% url 'property_detail' property.pk %}" class="view-btn">View Details</a>
+        </div>
+        {% empty %}
+            <p>No properties available</p>
+        {% endfor %}
+    </div>
+
+</body>
+</html>
+{% endblock %}
+
+    {% comment %} <div class="card">
+        <h3>{{ property.title }}</h3>
+
+        <p>📍 {{ property.location }}</p>
+
+        <p class="price">₹{{ property.price }}/night</p>
+
+        {% if property.image %}
+            <img src="{{ property.image.url }}" width="200">
+        {% endif %}
+
+        <p>{{ property.property_type }}</p>
+    </div>
+    {% empty %}
+        <p>No properties available</p>
+    {% endfor %}
+
+</div>
+
+</body>
+{% endblock %} {% endcomment %}

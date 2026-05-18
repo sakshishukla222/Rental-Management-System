@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        :root {
+            --bg-color: #050505;
+            --card-bg: #0d0d0d;
+            --accent: #ff4d5a;
+            --light-red: #ff8a93;
+            --text-main: #ffffff;
+        }
+
+        body { 
+            background-color: var(--bg-color); 
+            color: var(--text-main); 
+            font-family: 'Segoe UI', sans-serif; 
+            display: flex; justify-content: center; 
+            align-items: center; min-height: 100vh; margin: 0; 
+        }
+
+        .profile-card {
+            background: var(--card-bg); 
+            padding: 40px; 
+            border-radius: 20px;
+            width: 100%; max-width: 400px; 
+            border: 2px solid var(--accent);
+            box-shadow: 0 0 20px rgba(255, 77, 90, 0.2);
+        }
+
+        h2 { color: var(--text-main); font-weight: 800; margin-top: 0; }
+
+        .info-group { margin-bottom: 25px; }
+        .label { color: var(--text-main); font-size: 0.8rem; font-weight: bold; text-transform: uppercase; }
+        .value { font-size: 1.2rem; color: var(--light-red); font-weight: 600; margin-top: 5px; }
+        
+        .password-wrapper { display: flex; align-items: center; justify-content: space-between; }
+        .eye-icon { cursor: pointer; color: var(--accent); font-size: 1.5rem; }
+
+        /* Logout Button Styles */
+        .btn-logout {
+            width: 100%;
+            padding: 12px;
+            background: transparent;
+            border: 2px solid var(--accent);
+            color: var(--accent);
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+        .btn-logout:hover {
+            background: var(--accent);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<div class="profile-card">
+    <h2>My Profile</h2>
+    
+    <div class="info-group">
+        <div class="label">USERNAME</div>
+        <div class="value">{{ user.username }}</div>
+    </div>
+    
+    <div class="info-group">
+        <div class="label">EMAIL ADDRESS</div>
+        <div class="value">{{ user.email }}</div>
+    </div>
+    
+    <div class="info-group">
+        <div class="label">PASSWORD</div>
+        <div class="password-wrapper">
+            <span id="pass-display" class="value">••••••••••••••••</span>
+            <span class="eye-icon" onclick="verifyAndShow()">👁️</span>
+        </div>
+    </div>
+
+    <a href="{% url 'home' %}" style="text-decoration: none;">
+        <button class="btn-logout">LOG OUT</button>
+    </a>
+</div>
+
+<script>
+    function verifyAndShow() {
+        const enteredEmail = prompt("To confirm identity, please enter your email address:");
+        if (enteredEmail === "{{ user.email }}") {
+            alert("Security: Passwords are encrypted hashes and cannot be shown in plain text.");
+        } else {
+            alert("Email verification failed.");
+        }
+    }
+</script>
+
+</body>
+</html>

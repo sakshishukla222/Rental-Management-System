@@ -1,0 +1,963 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>RentEase — Find Your Space</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --dark: #0f0f1a;
+      --accent: #e94560;
+      --accent2: #f5a623;
+      --card-bg: #1a1a2e;
+      --light: #f8f7f4;
+      --muted: #9ca3af;
+      --white: #ffffff;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--dark);
+      color: var(--white);
+      overflow-x: hidden;
+    }
+
+    /* ── NAVBAR ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.2rem 5%;
+      background: rgba(15,15,26,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.5rem;
+      color: var(--white);
+    }
+
+    .logo span { color: var(--accent); }
+
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      color: rgba(255,255,255,0.65);
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--white); }
+
+    .btn-cta {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 0.55rem 1.4rem;
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .btn-cta:hover { background: #c73652; transform: translateY(-2px); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 7rem 5% 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* background gradient blobs */
+    .hero::before {
+      content: '';
+      position: absolute;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(233,69,96,0.15) 0%, transparent 70%);
+      top: -100px; left: -100px;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(245,166,35,0.1) 0%, transparent 70%);
+      bottom: -80px; right: -80px;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      background: rgba(233,69,96,0.15);
+      color: var(--accent);
+      border: 1px solid rgba(233,69,96,0.3);
+      border-radius: 20px;
+      padding: 5px 16px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.2rem, 6vw, 4.5rem);
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    /* Typing / transition text */
+    .type-wrap {
+      display: inline-block;
+      color: var(--accent);
+      min-width: 220px;
+      position: relative;
+    }
+
+    #typeText {
+      display: inline-block;
+      border-right: 3px solid var(--accent);
+      padding-right: 4px;
+      animation: blink 0.75s step-end infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { border-color: var(--accent); }
+      50% { border-color: transparent; }
+    }
+
+    .hero p {
+      color: rgba(255,255,255,0.55);
+      font-size: 1.05rem;
+      max-width: 520px;
+      margin: 1rem auto 2.5rem;
+      line-height: 1.7;
+    }
+
+    .hero-btns {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 3rem;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--white);
+      border: 1.5px solid rgba(255,255,255,0.25);
+      padding: 0.55rem 1.4rem;
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .btn-outline:hover { border-color: var(--white); background: rgba(255,255,255,0.05); }
+
+    /* Stats row */
+    .hero-stats {
+      display: flex;
+      gap: 3rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .stat { text-align: center; }
+    .stat-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--white);
+    }
+    .stat-num span { color: var(--accent); }
+    .stat-label { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+    /* ── CATEGORY TABS ── */
+    .section { padding: 5rem 5%; }
+    .section-header { text-align: center; margin-bottom: 3rem; }
+    .section-header h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+    }
+    .section-header p { color: var(--muted); font-size: 0.95rem; }
+
+    .category-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 2.5rem;
+    }
+
+    .tab-btn {
+      background: rgba(255,255,255,0.05);
+      border: 1.5px solid rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.65);
+      padding: 0.55rem 1.4rem;
+      border-radius: 30px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.25s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tab-btn:hover, .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* ── PROPERTY CARDS ── */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .prop-card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.07);
+      transition: transform 0.3s, box-shadow 0.3s;
+      cursor: pointer;
+      animation: fadeUp 0.4s ease forwards;
+      opacity: 0;
+    }
+
+    .prop-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-img {
+      height: 185px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-img img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s;
+    }
+
+    .prop-card:hover .card-img img { transform: scale(1.06); }
+
+    /* placeholder gradient when no image */
+    .card-img-placeholder {
+      width: 100%; height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.5rem;
+    }
+
+    .card-badge {
+      position: absolute;
+      top: 10px; left: 10px;
+      background: var(--dark);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .card-fav {
+      position: absolute;
+      top: 10px; right: 10px;
+      background: rgba(255,255,255,0.9);
+      border: none;
+      border-radius: 50%;
+      width: 34px; height: 34px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: transform 0.2s;
+    }
+    .card-fav:hover { transform: scale(1.15); }
+    .card-fav.liked { background: #fee2e2; }
+
+    .card-body { padding: 1.1rem; }
+
+    .card-price {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .card-price small { font-size: 0.68rem; color: var(--muted); font-family: 'DM Sans'; font-weight: 400; }
+
+    .card-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin: 0.25rem 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-loc {
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .card-meta {
+      display: flex;
+      gap: 12px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+
+    /* ── SCROLL SECTION (Zomato-like horizontal scroll) ── */
+    .scroll-section { padding: 4rem 5%; }
+    .scroll-section h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 800;
+      margin-bottom: 1.5rem;
+    }
+
+    .horizontal-scroll {
+      display: flex;
+      gap: 1.25rem;
+      overflow-x: auto;
+      padding-bottom: 1rem;
+      scrollbar-width: thin;
+      scrollbar-color: var(--accent) transparent;
+    }
+
+    .horizontal-scroll::-webkit-scrollbar { height: 4px; }
+    .horizontal-scroll::-webkit-scrollbar-track { background: transparent; }
+    .horizontal-scroll::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 4px; }
+
+    .scroll-card {
+      min-width: 220px;
+      background: var(--card-bg);
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.07);
+      flex-shrink: 0;
+      transition: transform 0.3s;
+      cursor: pointer;
+    }
+
+    .scroll-card:hover { transform: translateY(-5px); }
+
+    .scroll-card-img {
+      height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+    }
+
+    .scroll-card-body { padding: 0.9rem; }
+    .scroll-card-body .price {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 1rem;
+    }
+    .scroll-card-body .title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin: 0.2rem 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .scroll-card-body .loc {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    /* ── BHK FILTER ── */
+    .bhk-filters {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+      justify-content: center;
+    }
+
+    .bhk-btn {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.65);
+      padding: 0.4rem 1rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .bhk-btn:hover, .bhk-btn.active {
+      background: rgba(233,69,96,0.15);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ── SEARCH BAR ── */
+    .search-bar {
+      display: flex;
+      max-width: 600px;
+      margin: 0 auto 3rem;
+      background: rgba(255,255,255,0.06);
+      border: 1.5px solid rgba(255,255,255,0.1);
+      border-radius: 14px;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+    .search-bar:focus-within { border-color: var(--accent); }
+    .search-bar input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      padding: 0.85rem 1.2rem;
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+    }
+    .search-bar input::placeholder { color: var(--muted); }
+    .search-bar button {
+      background: var(--accent);
+      border: none;
+      padding: 0 1.4rem;
+      color: #fff;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .search-bar button:hover { background: #c73652; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: #080810;
+      border-top: 1px solid rgba(255,255,255,0.05);
+      padding: 2.5rem 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .footer-logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.3rem;
+    }
+    .footer-logo span { color: var(--accent); }
+
+    footer p { color: var(--muted); font-size: 0.82rem; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .hero h1 { font-size: 2rem; }
+      .hero-stats { gap: 1.5rem; }
+      .cards-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 480px) {
+      .cards-grid { grid-template-columns: 1fr; }
+      .hero-btns { flex-direction: column; align-items: center; }
+    }
+
+    /* hidden class */
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<!-- ── NAVBAR ── -->
+<nav>
+  <div class="logo">Rent<span>Ease</span></div>
+  <ul class="nav-links">
+    <li><a href="{% url 'property_list' %}">Listings</a></li>
+    <li><a href="#hotels">Hotels</a></li>
+    <li><a href="#about">About</a></li>
+  </ul>
+  <a href="{% url 'property_list' %}" class="btn-cta">Find Space</a>
+
+  <a href="{% url 'register' %}" class="btn-cta">Register</a>
+
+  
+</nav>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="hero-tag">🏠 Trusted Rentals Across India</div>
+
+  <h1>
+    Are you looking for<br>
+    <span class="type-wrap"><span id="typeText"></span></span>
+  </h1>
+
+  <p>We got you. Here are the top choices on your budget range — no brokerage, direct from owners.</p>
+
+  <div class="hero-btns">
+    <a href="{% url 'property_list' %}" class="btn-cta">🔍 Browse Listings</a>
+    <a href="#hotels" class="btn-outline">🏨 View Hotels</a>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-num">2.4<span>K+</span></div>
+      <div class="stat-label">Active Listings</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">18<span>+</span></div>
+      <div class="stat-label">Cities</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">0<span>₹</span></div>
+      <div class="stat-label">Brokerage</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── LISTINGS SECTION ── -->
+<section class="section" id="listings">
+  <div class="section-header">
+    <h2>Browse by Category</h2>
+    <p>Filter what you're looking for</p>
+  </div>
+
+  <!-- Category Tabs -->
+  <div class="category-tabs">
+    <button class="tab-btn active" onclick="filterCategory('all', this)">🏠 All</button>
+    <button class="tab-btn" onclick="filterCategory('home', this)">🏡 Home</button>
+    <button class="tab-btn" onclick="filterCategory('office', this)">🏢 Office</button>
+    <button class="tab-btn" onclick="filterCategory('pg', this)">🛏️ PG</button>
+    <button class="tab-btn" onclick="filterCategory('hotel', this)">🏨 Hotel</button>
+  </div>
+
+  <!-- BHK Filter -->
+  <div class="bhk-filters" id="bhkFilters">
+    <button class="bhk-btn active" onclick="filterBHK('all', this)">All BHK</button>
+    <button class="bhk-btn" onclick="filterBHK('1', this)">1 BHK</button>
+    <button class="bhk-btn" onclick="filterBHK('2', this)">2 BHK</button>
+    <button class="bhk-btn" onclick="filterBHK('3', this)">3 BHK</button>
+    <button class="bhk-btn" onclick="filterBHK('4', this)">4 BHK+</button>
+  </div>
+
+  <!-- Search -->
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Search by city, area or name..." oninput="filterSearch()">
+    <button>🔍</button>
+  </div>
+
+  <!-- Cards Grid -->
+   <div class="cards-grid" id="cardsGrid">
+
+    <div class="prop-card" data-category="home" data-bhk="2" data-name="Green Valley Apartment Pune">
+      <div class="card-img">
+        <img src="{% static 'images/villa2.jpg' %}" width="200">
+        <span class="card-badge">Home</span>
+        <button class="card-fav" onclick="toggleFav(this)">🤍</button>
+      </div>
+      <div class="card-body">
+        <div class="card-price">₹14,000 <small>/mo</small></div>
+        <div class="card-title">Green Valley Apartment</div>
+        <div class="card-loc">📍 Koregaon Park, Pune</div>
+        <div class="card-meta">
+          <span>🚪 2 BHK</span>
+          <span>🚿 2 Bath</span>
+          <span>📐 950 sqft</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="prop-card" data-category="home" data-bhk="1" data-name="Cozy Studio Bandra Mumbai" style="animation-delay:0.1s">
+      <div class="card-img">
+        <img src="{% static 'images/flat1.jpg' %}" width="200">
+        <span class="card-badge">Home</span>
+        <button class="card-fav" onclick="toggleFav(this)">🤍</button>
+      </div>
+      <div class="card-body">
+        <div class="card-price">₹22,000 <small>/mo</small></div>
+        <div class="card-title">Cozy Studio Flat</div>
+        <div class="card-loc">📍 Bandra West, Mumbai</div>
+        <div class="card-meta">
+          <span>🚪 1 BHK</span>
+          <span>🚿 1 Bath</span>
+          <span>📐 480 sqft</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="prop-card" data-category="office" data-bhk="3" data-name="Premium Office Space Bangalore" style="animation-delay:0.15s">
+      <div class="card-img">
+        <img src="{% static 'images/office.jpg' %}" width="200">
+        <span class="card-badge">Office</span>
+        <button class="card-fav" onclick="toggleFav(this)">🤍</button>
+      </div>
+      <div class="card-body">
+        <div class="card-price">₹45,000 <small>/mo</small></div>
+        <div class="card-title">Premium Office Space</div>
+        <div class="card-loc">📍 Indiranagar, Bangalore</div>
+        <div class="card-meta">
+          <span>💼 10 Seats</span>
+          <span>📶 WiFi</span>
+          <span>📐 1200 sqft</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="prop-card" data-category="pg" data-bhk="1" data-name="Girls PG Hostel Delhi" style="animation-delay:0.2s">
+      <div class="card-img">
+        <img src="{% static 'images/girlshostel1.jpg' %}" width="200">
+        <span class="card-badge">PG</span>
+        <button class="card-fav" onclick="toggleFav(this)">🤍</button>
+      </div>
+      <div class="card-body">
+        <div class="card-price">₹7,500 <small>/mo</small></div>
+        <div class="card-title">Girls PG Hostel</div>
+        <div class="card-loc">📍 Lajpat Nagar, Delhi</div>
+        <div class="card-meta">
+          <span>🍽️ Food Incl.</span>
+          <span>🧹 Housekeep</span>
+          <span>📶 WiFi</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="prop-card" data-category="home" data-bhk="3" data-name="Spacious 3BHK Villa Hyderabad" style="animation-delay:0.25s">
+      <div class="card-img">
+        <img src="{% static 'images/Villa1.jpg' %}" width="200">
+        <span class="card-badge">Home</span>
+        <button class="card-fav" onclick="toggleFav(this)">🤍</button>
+      </div>
+      <div class="card-body">
+        <div class="card-price">₹28,000 <small>/mo</small></div>
+        <div class="card-title">Spacious 3BHK Villa</div>
+        <div class="card-loc">📍 Jubilee Hills, Hyderabad</div>
+        <div class="card-meta">
+          <span>🚪 3 BHK</span>
+          <span>🚿 3 Bath</span>
+          <span>📐 1800 sqft</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="prop-card" data-category="office" data-bhk="2" data-name="Coworking Space Chennai" style="animation-delay:0.3s">
+      <div class="card-img">
+        <img src="{% static 'images/cowork.jpg' %}" width="200">
+        <span class="card-badge">Office</span>
+        <button class="card-fav" onclick="toggleFav(this)">🤍</button>
+      </div>
+      <div class="card-body">
+        <div class="card-price">₹18,000 <small>/mo</small></div>
+        <div class="card-title">Coworking Space</div>
+        <div class="card-loc">📍 Anna Nagar, Chennai</div>
+        <div class="card-meta">
+          <span>💼 6 Seats</span>
+          <span>☕ Café</span>
+          <span>📐 600 sqft</span>
+        </div>
+      </div>
+    </div> 
+
+    <div class="prop-card" data-category="pg" data-bhk="1" data-name="Boys PG with AC Pune" style="animation-delay:0.35s">
+      <div class="card-img">
+        <img src="{% static 'images/bgpg.jpg' %}" width="200">
+        <span class="card-badge">PG</span>
+        <button class="card-fav" onclick="toggleFav(this)">🤍</button>
+      </div>
+      <div class="card-body">
+        <div class="card-price">₹8,000 <small>/mo</small></div>
+        <div class="card-title">Boys PG with AC</div>
+        <div class="card-loc">📍 Viman Nagar, Pune</div>
+        <div class="card-meta">
+          <span>❄️ AC</span>
+          <span>🍽️ Food Incl.</span>
+          <span>📶 WiFi</span>
+        </div>
+      </div>
+    </div> 
+
+    <div class="prop-card" data-category="home" data-bhk="2" data-name="Modern 2BHK Flat Kolkata" style="animation-delay:0.4s">
+      <div class="card-img">
+        <img src="{% static 'images/flat2.jpg' %}" width="200">
+        <span class="card-badge">Home</span>
+        <button class="card-fav" onclick="toggleFav(this)">🤍</button>
+      </div>
+      <div class="card-body">
+        <div class="card-price">₹16,500 <small>/mo</small></div>
+        <div class="card-title">Modern 2BHK Flat</div>
+        <div class="card-loc">📍 Salt Lake, Kolkata</div>
+        <div class="card-meta">
+          <span>🚪 2 BHK</span>
+          <span>🚿 2 Bath</span>
+          <span>📐 1050 sqft</span>
+        </div>
+      </div>
+    </div>  
+
+    
+      </div>
+
+  </div>
+
+  <div id="noResults" class="hidden" style="text-align:center;padding:3rem;color:var(--muted);">
+    <div style="font-size:3rem;margin-bottom:1rem;">🔍</div>
+    <p style="font-size:1.1rem;">No properties found. Try a different filter.</p>
+  </div> 
+</section>
+
+<!-- ── HOTELS SECTION (Zomato-like horizontal scroll) ── -->
+<section class="scroll-section" id="hotels">
+  <h2>🏨 Hotels & Short Stays</h2>
+  <div class="horizontal-scroll">
+
+    <div class="scroll-card">
+      <div class="scroll-card-img" style="background:linear-gradient(135deg,#2a1a3a,#180f24)">🏨</div>
+      <div class="scroll-card-body">
+        <div class="price">₹1,200/night</div>
+        <div class="title">The Grand Residency</div>
+        <div class="loc">📍 Connaught Place, Delhi</div>
+      </div>
+    </div>
+
+    <div class="scroll-card">
+      <div class="scroll-card-img" style="background:linear-gradient(135deg,#1a2a3a,#0f1824)">🌅</div>
+      <div class="scroll-card-body">
+        <div class="price">₹2,500/night</div>
+        <div class="title">Sea View Suites</div>
+        <div class="loc">📍 Marine Drive, Mumbai</div>
+      </div>
+    </div>
+
+    <div class="scroll-card">
+      <div class="scroll-card-img" style="background:linear-gradient(135deg,#2a3a1a,#182410)">🌿</div>
+      <div class="scroll-card-body">
+        <div class="price">₹900/night</div>
+        <div class="title">Garden Inn Boutique</div>
+        <div class="loc">📍 Koregaon Park, Pune</div>
+      </div>
+    </div>
+
+    <div class="scroll-card">
+      <div class="scroll-card-img" style="background:linear-gradient(135deg,#3a1a2a,#240f18)">🌸</div>
+      <div class="scroll-card-body">
+        <div class="price">₹3,200/night</div>
+        <div class="title">Bloom Luxury Hotel</div>
+        <div class="loc">📍 MG Road, Bangalore</div>
+      </div>
+    </div>
+
+    <div class="scroll-card">
+      <div class="scroll-card-img" style="background:linear-gradient(135deg,#1a3a2a,#0f2418)">🏔️</div>
+      <div class="scroll-card-body">
+        <div class="price">₹1,800/night</div>
+        <div class="title">Hilltop Heritage</div>
+        <div class="loc">📍 Shimla, HP</div>
+      </div>
+    </div>
+
+    <div class="scroll-card">
+      <div class="scroll-card-img" style="background:linear-gradient(135deg,#3a3a1a,#242410)">⭐</div>
+      <div class="scroll-card-body">
+        <div class="price">₹4,500/night</div>
+        <div class="title">Golden Palms Resort</div>
+        <div class="loc">📍 Udaipur, Rajasthan</div>
+      </div>
+    </div>
+
+    <div class="scroll-card">
+      <div class="scroll-card-img" style="background:linear-gradient(135deg,#1a1a3a,#0f0f24)">🌙</div>
+      <div class="scroll-card-body">
+        <div class="price">₹750/night</div>
+        <div class="title">Budget Inn Express</div>
+        <div class="loc">📍 Ameerpet, Hyderabad</div>
+      </div>
+    </div>
+
+    <div class="scroll-card">
+      <div class="scroll-card-img" style="background:linear-gradient(135deg,#2a1a1a,#180f0f)">🔥</div>
+      <div class="scroll-card-body">
+        <div class="price">₹5,000/night</div>
+        <div class="title">The Oberoi Signature</div>
+        <div class="loc">📍 Worli, Mumbai</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-logo">Rent<span>Ease</span></div>
+  <p>Find your perfect space — No brokerage · Direct from owners</p>
+  <p style="color:rgba(255,255,255,0.25);font-size:0.75rem;">© 2026 RentEase. Made with ❤️</p>
+</footer>
+
+<!-- ── JAVASCRIPT ── -->
+<script>
+
+  // ── TYPING ANIMATION ──
+  const words = ['Home...', 'Office...', 'PG...', 'Hotel...', 'Studio...', 'Villa...'];
+  let wordIndex = 0;
+  let charIndex = 0;
+  let isDeleting = false;
+  const typeEl = document.getElementById('typeText');
+
+  function type() {
+    const current = words[wordIndex];
+
+    if (isDeleting) {
+      typeEl.textContent = current.substring(0, charIndex - 1);
+      charIndex--;
+    } else {
+      typeEl.textContent = current.substring(0, charIndex + 1);
+      charIndex++;
+    }
+
+    let speed = isDeleting ? 60 : 110;
+
+    if (!isDeleting && charIndex === current.length) {
+      speed = 1600; // pause at end
+      isDeleting = true;
+    } else if (isDeleting && charIndex === 0) {
+      isDeleting = false;
+      wordIndex = (wordIndex + 1) % words.length;
+      speed = 300;
+    }
+
+    setTimeout(type, speed);
+  }
+
+  type();
+
+  // ── ACTIVE CATEGORY / BHK STATE ──
+  let activeCategory = 'all';
+  let activeBHK = 'all';
+
+  function filterCategory(cat, btn) {
+    activeCategory = cat;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    // Show/hide BHK filters (only for home)
+    document.getElementById('bhkFilters').style.display =
+      (cat === 'home' || cat === 'all') ? 'flex' : 'none';
+
+    applyFilters();
+  }
+
+  function filterBHK(bhk, btn) {
+    activeBHK = bhk;
+    document.querySelectorAll('.bhk-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyFilters();
+  }
+
+  function filterSearch() {
+    applyFilters();
+  }
+
+  function applyFilters() {
+    const query = document.getElementById('searchInput').value.toLowerCase();
+    const cards = document.querySelectorAll('.prop-card');
+    let visible = 0;
+
+    cards.forEach((card, i) => {
+      const cat = card.dataset.category;
+      const bhk = card.dataset.bhk;
+      const name = card.dataset.name.toLowerCase();
+
+      const catMatch = activeCategory === 'all' || cat === activeCategory;
+      const bhkMatch = activeBHK === 'all' || bhk === activeBHK;
+      const searchMatch = query === '' || name.includes(query);
+
+      if (catMatch && bhkMatch && searchMatch) {
+        card.classList.remove('hidden');
+        card.style.animationDelay = (visible * 0.07) + 's';
+        card.style.animation = 'none';
+        // force reflow
+        void card.offsetWidth;
+        card.style.animation = '';
+        visible++;
+      } else {
+        card.classList.add('hidden');
+      }
+    });
+
+    document.getElementById('noResults').classList.toggle('hidden', visible > 0);
+  }
+
+  // ── FAVORITE TOGGLE ──
+  function toggleFav(btn) {
+    btn.classList.toggle('liked');
+    btn.textContent = btn.classList.contains('liked') ? '❤️' : '🤍';
+    btn.style.transform = 'scale(1.3)';
+    setTimeout(() => btn.style.transform = '', 200);
+  }
+
+  // ── NAVBAR SCROLL EFFECT ──
+  window.addEventListener('scroll', () => {
+    const nav = document.querySelector('nav');
+    if (window.scrollY > 60) {
+      nav.style.background = 'rgba(15,15,26,0.97)';
+    } else {
+      nav.style.background = 'rgba(15,15,26,0.85)';
+    }
+  });
+
+</script>
+</body>
+</html>
